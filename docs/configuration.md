@@ -7,8 +7,8 @@
 | `TRACKFERRY_URL` | `public_base_url` | 空 | 音箱取歌地址的**初始值**。桌面网页会在地址为空时尝试填入当前访问地址，回环地址除外。手机显示服务器生效值，也可以手动填入当前访问地址。页面保存的设置优先 |
 | `TRACKFERRY_FEINIU_URL` | `feiniu_url` | 空 | 飞牛音乐自动查找时优先尝试的地址，例如 `https://192.168.1.10:8443` 或 `http://192.168.1.10:80`。也可以直接在页面填地址，连接成功后会记住 |
 | `TRACKFERRY_TAKEOVER` | `takeover_speakers` | 空 | 允许设为接管的音箱，名字的一部分，逗号分隔；`*` 为全部；空为一台都不允许 |
-| `TRACKFERRY_LISTEN` | `listen` | `:18561` | 监听地址与端口。只监听一个地址时写成 `192.168.1.10:18561` |
-| `TRACKFERRY_TV_LISTEN` | `tv_listen` | `:18562` | Android TV 独立 TLS 监听地址。设为 `off` 停用 TV 连接和局域网广播 |
+| `TRACKFERRY_LISTEN` | `listen` | `:18571` | 监听地址与端口。只监听一个地址时写成 `192.168.1.10:18571` |
+| `TRACKFERRY_TV_LISTEN` | `tv_listen` | `:18572` | Android TV 独立 TLS 监听地址。设为 `off` 停用 TV 连接和局域网广播 |
 | `TRACKFERRY_CAST` | `cast` | `on` | 投放到局域网里的 DLNA 和 Chromecast 设备。设为 `off` 不再搜索、也不驱动已打开的设备 |
 | `TRACKFERRY_FFMPEG` | `ffmpeg` | 空 | “无损转 MP3”转音乐文件夹里的歌用的 ffmpeg（飞牛音乐、Navidrome、Jellyfin、Emby 的歌由服务器自己转，不用它）。空着时用 PATH 里的；默认镜像里没有，见下面“无损转 MP3” |
 | `TRACKFERRY_MP3_CACHE_MB` | `mp3_cache_mb` | — | 已不再使用：转码的 MP3 和线上歌、封面共用一个缓存上限，在“设置 → 缓存与空间”里改。旧配置里留着也没关系 |

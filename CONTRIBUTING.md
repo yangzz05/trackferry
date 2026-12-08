@@ -30,7 +30,7 @@ docs/              文档与截图
 go run ./cmd/trackferry
 ```
 
-默认数据目录是 `/data`，本地用 `TRACKFERRY_CONFIG` 指向自己的配置文件来更改。改前端时另开 `cd web && npm run dev`，接口会转到 18561。
+默认数据目录是 `/data`，本地用 `TRACKFERRY_CONFIG` 指向自己的配置文件来更改。改前端时另开 `cd web && npm run dev`，接口会转到 18571。
 
 ## 测试
 

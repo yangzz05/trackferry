@@ -43,7 +43,7 @@ func (s *Server) deployURL() string {
 func normalisePublicURL(raw string) (string, error) {
 	v := strings.TrimSpace(raw)
 	if v == "" {
-		return "", errors.New("填一个音箱能打开的地址，例如 http://192.168.1.10:18561")
+		return "", errors.New("填一个音箱能打开的地址，例如 http://192.168.1.10:18571")
 	}
 	if !strings.Contains(v, "://") {
 		v = "http://" + v

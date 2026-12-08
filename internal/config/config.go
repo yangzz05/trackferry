@@ -89,7 +89,9 @@ func (c Config) TakeoverAllowed(name string) bool {
 
 // Default returns the configuration used when no file is present.
 func Default() Config {
-	return Config{Listen: ":18561", TVListen: ":18562", DataDir: "/data", MusicDir: "/music", UpdateCheck: true, Cast: true, MP3CacheMB: 2048}
+	// wb:begin app-rename
+	return Config{Listen: ":18571", TVListen: ":18572", DataDir: "/data", MusicDir: "/music", UpdateCheck: true, Cast: true, MP3CacheMB: 2048}
+	// wb:end app-rename
 }
 
 // Load reads path and then the environment, which wins. A missing file yields Default(); any
@@ -123,7 +125,7 @@ func (c Config) Validate() error {
 		}
 	}
 	if u, err := url.Parse(c.PublicBaseURL); c.PublicBaseURL != "" && (err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "") {
-		errs = append(errs, fmt.Errorf("TRACKFERRY_URL %q: want something like http://192.168.1.10:18561", c.PublicBaseURL))
+		errs = append(errs, fmt.Errorf("TRACKFERRY_URL %q: want something like http://192.168.1.10:18571", c.PublicBaseURL))
 	}
 	if c.FeiniuURL != "" {
 		u, err := url.Parse(c.FeiniuURL)
@@ -157,7 +159,7 @@ func (c Config) LocalURL() (string, error) {
 	return "http://" + net.JoinHostPort(host, strconv.Itoa(port)), nil
 }
 
-// ListenPort extracts the TCP port from a listen address such as ":18561".
+// ListenPort extracts the TCP port from a listen address such as ":18571".
 func ListenPort(listen string) (int, error) {
 	_, portStr, err := net.SplitHostPort(listen)
 	if err != nil {

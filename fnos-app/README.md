@@ -1,6 +1,6 @@
 # 飞牛应用包
 
-把 TrackFerry 打成飞牛 fnOS 的 `.fpk`，在应用中心里一键装、一键起停。
+把 TrackFerry Plus 打成飞牛 fnOS 的 `.fpk`，在应用中心里一键装、一键起停。
 
 ```
 ./build.sh                 x86 与 ARM 各打一个包（不签名：自用、侧载）
@@ -24,7 +24,7 @@
 | 网络 | 要映射端口 | 就是宿主网络，音箱取歌不用转 |
 | 宿主的 ffmpeg | 用不上 | 能用上 |
 
-TrackFerry 是单个静态二进制（`CGO_ENABLED=0`，SQLite 用纯 Go 的 modernc 实现），
+TrackFerry Plus 是单个静态二进制（`CGO_ENABLED=0`，SQLite 用纯 Go 的 modernc 实现），
 没有运行时依赖，所以直接跑更划算。代价是进程管理要自己写，见下面的 `cmd/main`。
 
 ---
@@ -64,7 +64,7 @@ curl -L https://static2.fnnas.com/fnpack/fnpack-1.3.3-darwin-arm64 -o ~/bin/fnpa
 `build.sh` 不改仓库里的任何文件。每个架构：
 
 1. **打包前检查**——这些 fnpack 打得出来、应用中心却不收：
-   - `appname` 是 `trackferry`（和上架登记的名字绑定，永远不能改）
+   - `appname` 是 `trackferry-plus`（和上架登记的名字绑定，永远不能改）
    - `manifest` 的 `version` 等于仓库根的 `VERSION`
    - `changelog` 以「版本号：」开头、不超过 300 字
    - `desktop_applaunchname` 不超过 32 个字符，且在 `app/ui/config` 里有同名入口
@@ -102,7 +102,7 @@ fnpack cert import -key developer.key -crt developer.crt
 `scripts/release.sh x.y.z` 会把版本号写进 `manifest`，并要求先写好
 `changelog=x.y.z：……`（应用中心里显示的那句，用户看得懂的一两句话）。
 `scripts/check-release.sh` 每次提交都核对这两项。
-`scripts/publish.sh` 调 `build.sh` 打两个包、各签一份 TrackFerry 的更新签名，
+`scripts/publish.sh` 调 `build.sh` 打两个包、各签一份 TrackFerry Plus 的更新签名，
 随 Release 一起上传；本机有飞牛开发者证书时自动加 `--sign`。
 
 上架前还要自己做的：在每个支持的 fnOS 版本和架构上实际装一遍（`os_min_version`
@@ -113,12 +113,12 @@ fnpack cert import -key developer.key -crt developer.crt
 ## manifest 关键字段
 
 ```ini
-appname=trackferry              # 唯一标识，决定 /var/apps/trackferry；永远不改
+appname=trackferry-plus        # 唯一标识，决定 /var/apps/trackferry-plus；改名版不要改回上游
 version=1.15.0                  # scripts/release.sh 写，必须和 VERSION 一致、只增不减
-display_name=TrackFerry
+display_name=TrackFerry Plus
 platform=x86                    # build.sh 按架构改成 x86 / arm
 source=thirdparty
-service_port=18561              # 网页端口，电视端固定 +1
+service_port=18571              # 网页端口，电视端固定 +1
 checkport=false                 # 端口检查在 cmd/main 里做：要说清是谁占着，升级时旧进程也不该被误判
 ctl_stop=true                   # 让用户能启停
 install_type=                   # 空：安装时由用户选存储空间，数据跟着走
@@ -191,8 +191,8 @@ NAS 重启后旧 pid 可能已经分给了别的进程：只看 `kill -0` 的话
 **2. 端口固定，不顺延**
 
 ```bash
-PORT="${TRIM_SERVICE_PORT:-18561}"
-TVPORT=$((PORT + 1))          # 18562
+PORT="${TRIM_SERVICE_PORT:-18571}"
+TVPORT=$((PORT + 1))          # 18572
 ```
 
 桌面图标、音箱取歌地址、电视连接端口都按它算。被占就启动失败，
@@ -208,7 +208,7 @@ TVPORT=$((PORT + 1))          # 18562
 
 ```yaml
 data_dir: "<TRIM_PKGVAR>/data"
-public_base_url: "http://<探测到的局域网 IP>:18561"
+public_base_url: "http://<探测到的局域网 IP>:18571"
 takeover_speakers:
   - "*"
 update_check: true
@@ -231,7 +231,7 @@ update_check: true
        多半是没授权。到「应用设置 → 授权目录」把它加进去（读写），再重启应用。
 ```
 
-**日志在哪**：「应用文件」共享目录里的 `运行日志.log`（文件管理 →「应用文件」→ trackferry），和 `初始化码.txt` 放在一起，用户不用 SSH 就能打开。应用数据目录用户看不到，所以不放那里；共享目录写不进时才退回应用数据目录的 `app.log`。从旧版本升级上来时，旧 `app.log` 会在第一次启动时并进来。
+**日志在哪**：「应用文件」共享目录里的 `运行日志.log`（文件管理 →「应用文件」→ trackferry-plus），和 `初始化码.txt` 放在一起，用户不用 SSH 就能打开。应用数据目录用户看不到，所以不放那里；共享目录写不进时才退回应用数据目录的 `app.log`。从旧版本升级上来时，旧 `app.log` 会在第一次启动时并进来。
 
 **日志轮转**：`运行日志.log` 超过 20 MB 只留最后 4000 行。
 
@@ -256,24 +256,24 @@ update_check: true
 ## 常见问题
 
 **装完打不开页面**
-看应用中心有没有弹出启动失败的原因；完整日志在 文件管理 →「应用文件」→ trackferry → `运行日志.log`。
-最常见的是 18561 / 18562 被旧的 Docker 版占着。
+看应用中心有没有弹出启动失败的原因；完整日志在 文件管理 →「应用文件」→ trackferry-plus → `运行日志.log`。
+最常见的是 18571 / 18572 被旧的 Docker 版占着。
 
 **音箱答应了却不出声**
 音箱取歌地址不对。到「设置 → 小爱音箱 → 音箱取歌地址」确认它是**音箱能打开的地址**：
 局域网内就是 NAS 的 IP，外网要填反代后的完整网址，并且那个网址要能从公网
-访问到 TrackFerry（只代理网页、没代理音频流，会出现连得上却没声音）。
+访问到 TrackFerry Plus（只代理网页、没代理音频流，会出现连得上却没声音）。
 
 **升级后提示端口被占用**
-多半是别的程序占着。`main start` 会先停掉自己没登记的旧进程，所以不会是 TrackFerry 自己。
+多半是别的程序占着。`main start` 会先停掉自己没登记的旧进程，所以不会是 TrackFerry Plus 自己。
 
 **忘了管理密码**
 
 SSH 到 NAS（`uname -m` 是 x86_64 就用 amd64，aarch64 就用 arm64）：
 
 ```bash
-sudo -u trackferry env TRACKFERRY_CONFIG=/var/apps/trackferry/var/data/config.yaml \
-  /var/apps/trackferry/target/server/trackferry-amd64 reset-admin
+sudo -u trackferry env TRACKFERRY_CONFIG=/var/apps/trackferry-plus/var/data/config.yaml \
+  /var/apps/trackferry-plus/target/server/trackferry-amd64 reset-admin
 ```
 
 刷新页面会重新出现设置密码页和新的初始化码。`初始化码.txt` 里也写着这条命令。
@@ -286,12 +286,12 @@ sudo -u trackferry env TRACKFERRY_CONFIG=/var/apps/trackferry/var/data/config.ya
 
 **自动找不到飞牛音乐**
 
-确认飞牛音乐已在应用中心启动。在 TrackFerry 的「设置 → 曲库 → 飞牛音乐」里，粘贴打开飞牛音乐用的完整地址，例如 `https://192.168.1.10:8443`。如果飞牛用 HTTP 80 端口，填 `http://192.168.1.10:80`，TrackFerry 会先探测并尝试同一台飞牛返回的 HTTPS 跳转。只在可信局域网使用 HTTP。
+确认飞牛音乐已在应用中心启动。在 TrackFerry Plus 的「设置 → 曲库 → 飞牛音乐」里，粘贴打开飞牛音乐用的完整地址，例如 `https://192.168.1.10:8443`。如果飞牛用 HTTP 80 端口，填 `http://192.168.1.10:80`，TrackFerry Plus 会先探测并尝试同一台飞牛返回的 HTTPS 跳转。只在可信局域网使用 HTTP。
 
 **和 Docker 版能不能共存**
-不能同时跑——都占 18561。换过来时先 `docker stop trackferry && docker rm trackferry`。
+不能同时跑——都占 18571。换过来时先 `docker stop trackferry && docker rm trackferry`。
 数据不会自动搬：要保留就先备份 Docker 那边的 `data/`，装好后复制到
-`/var/apps/trackferry/var/data/`。
+`/var/apps/trackferry-plus/var/data/`。
 
 ---
 
@@ -303,7 +303,7 @@ sudo -u trackferry env TRACKFERRY_CONFIG=/var/apps/trackferry/var/data/config.ya
 
 ```
 有新版本 1.15.0，当前是 1.14.0。
-这个版本由应用中心安装，升级也走应用中心：在应用中心找到 TrackFerry 点「更新」。数据不会动。
+这个版本由应用中心安装，升级也走应用中心：在应用中心找到 TrackFerry Plus 点「更新」。数据不会动。
 ```
 
 不会给你一个点一下就换版本的按钮——换了会出事：
@@ -373,11 +373,11 @@ trackferry version   1.15.0（commit 也写进去）
 
 ## 与 Docker 部署的关系
 
-两条路互不干扰，但**不能同时跑**——都占 18561。从 Docker 换到这个包时：
+两条路互不干扰，但**不能同时跑**——都占 18571。从 Docker 换到这个包时：
 
 ```bash
 docker stop trackferry && docker rm trackferry
 ```
 
 数据不会自动搬过去。要保留的话先备份 `data/`，装好后复制到
-`/var/apps/trackferry/var/data/`。
+`/var/apps/trackferry-plus/var/data/`。

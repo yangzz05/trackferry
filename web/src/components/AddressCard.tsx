@@ -91,7 +91,7 @@ export function AddressCard({ onLight }: { onLight?: (l: Light) => void }) {
           <input
             value={draft}
             onChange={(e) => { setDraft(e.target.value); setError(null); setCheck(null); setKept(false); }}
-            placeholder="http://192.168.1.10:18561"
+            placeholder="http://192.168.1.10:18571"
             spellCheck={false} autoCapitalize="off" autoComplete="off" inputMode="url"
             aria-label="音箱能打开的地址" aria-invalid={!!error || undefined}
           />
@@ -132,7 +132,7 @@ export function AddressCard({ onLight }: { onLight?: (l: Light) => void }) {
           </span>
           <div>
             <b>音箱和 NAS 在同一个家</b>
-            <p>填 NAS 的局域网地址和端口，例如 <code>192.168.1.10:18561</code>，后面不用加路径。</p>
+            <p>填 NAS 的局域网地址和端口，例如 <code>192.168.1.10:18571</code>，后面不用加路径。</p>
           </div>
         </div>
         <div className="addr-case">

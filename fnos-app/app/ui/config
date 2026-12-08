@@ -1,11 +1,11 @@
 {
     ".url": {
-        "trackferry.Application": {
-            "title": "TrackFerry",
+        "trackferry-plus.Application": {
+            "title": "TrackFerry Plus",
             "icon": "images/icon_{0}.png",
             "type": "url",
             "protocol": "http",
-            "port": "18561",
+            "port": "18571",
             "url": "/",
             "allUsers": false
         }

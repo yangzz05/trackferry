@@ -41,7 +41,7 @@ docker compose logs trackferry
   首次使用，设置管理密码
 
   初始化码　　ABCD2345
-  打开　　　　http://192.168.1.10:18561
+  打开　　　　http://192.168.1.10:18571
 
   只能用一次，设好密码后失效。
   再看一次：docker exec trackferry /trackferry setup-code
@@ -53,29 +53,29 @@ docker compose logs trackferry
 
 ## 第四步：放行端口
 
-默认使用 host 网络，程序直接监听 NAS 的 18561 端口。NAS 开着防火墙时，要允许局域网访问它，否则管理页打不开、音箱取不到歌。
+默认使用 host 网络，程序直接监听 NAS 的 18571 端口。NAS 开着防火墙时，要允许局域网访问它，否则管理页打不开、音箱取不到歌。
 
-- 飞牛 fnOS：系统设置的防火墙里放行 TCP 18561，来源限定为局域网。
+- 飞牛 fnOS：系统设置的防火墙里放行 TCP 18571，来源限定为局域网。
 - 使用 ufw（网段换成你自己的）：
 
   ```sh
-  sudo ufw allow from 192.168.1.0/24 to any port 18561 proto tcp
+  sudo ufw allow from 192.168.1.0/24 to any port 18571 proto tcp
   ```
 
-用电视端还要放行 TCP 18562（电视连接）和 UDP 5353（电视在局域网里自动找到 NAS），同样只对局域网：
+用电视端还要放行 TCP 18572（电视连接）和 UDP 5353（电视在局域网里自动找到 NAS），同样只对局域网：
 
-- 飞牛 fnOS：防火墙里再放行 TCP 18562、UDP 5353。
-- ufw：`sudo ufw allow from 192.168.1.0/24 to any port 18562 proto tcp`，`sudo ufw allow from 192.168.1.0/24 to any port 5353 proto udp`
+- 飞牛 fnOS：防火墙里再放行 TCP 18572、UDP 5353。
+- ufw：`sudo ufw allow from 192.168.1.0/24 to any port 18572 proto tcp`，`sudo ufw allow from 192.168.1.0/24 to any port 5353 proto udp`
 
-5353 没放行时电视找不到 NAS，可以在电视连接页选“手动连接”填 NAS 地址；18562 没放行时手动连接也连不上。
+5353 没放行时电视找不到 NAS，可以在电视连接页选“手动连接”填 NAS 地址；18572 没放行时手动连接也连不上。
 
-投放到 DLNA 设备还要放行 UDP 1900（搜索局域网里的 DLNA 设备），Chromecast 用的也是 UDP 5353。投放设备从同一个取歌地址取歌，所以 18561 同样要对它们放行。
+投放到 DLNA 设备还要放行 UDP 1900（搜索局域网里的 DLNA 设备），Chromecast 用的也是 UDP 5353。投放设备从同一个取歌地址取歌，所以 18571 同样要对它们放行。
 
 不要在路由器上把这些端口映射到外网。音箱在外地时只需对外开放取歌的路径，见[音箱不在家里的网络](#音箱不在家里的网络)。
 
 ## 第五步：完成设置
 
-1. 打开 `http://<NAS 地址>:18561`，填初始化码，设置管理密码。
+1. 打开 `http://<NAS 地址>:18571`，填初始化码，设置管理密码。
 2. 登录小米账号：米家扫码，或账号密码。选绑定了音箱的那个账号。没有小爱可以跳过，以后在“设置 → 小米账号”再关联。
 3. 在“设置 → 曲库”连上曲库：飞牛音乐填的是飞牛音乐里的用户名和密码，只用飞牛授权登录过的，先在飞牛音乐里设一个密码；Navidrome、Jellyfin、Emby 填服务器地址和账号；挂了音乐文件夹的，在“音乐文件夹”打开并确认扫到了歌。几家可以同时开，见[曲库从哪来](usage.md#曲库从哪来)。
 4. 在“音箱”把一台设为“观察”，对它点几首歌，看“此刻”里的判断对不对。
@@ -90,11 +90,11 @@ docker compose logs trackferry
 **先弄清楚是谁访问这个地址**
 
 - 访问它的是**音箱自己**。小米云端不中转音频，手机也不中转。所以这个地址要在**音箱所在的网络**里打得开。
-- 填的是 **TrackFerry 本身**的地址，也就是指向 NAS 上 18561 端口（或你改过的 `TRACKFERRY_LISTEN`）的那个地址。**不是飞牛 fnOS 或飞牛音乐的地址**（5666、5667 这些端口）。
+- 填的是 **TrackFerry 本身**的地址，也就是指向 NAS 上 18571 端口（或你改过的 `TRACKFERRY_LISTEN`）的那个地址。**不是飞牛 fnOS 或飞牛音乐的地址**（5666、5667 这些端口）。
 - 曲库（飞牛音乐、Navidrome、Jellyfin、Emby、音乐文件夹）和在线的歌，都由 TrackFerry 从 `/stream/` 转给音箱。音箱只访问这一个路径，不直接找曲库服务器，也不直接找在线平台。
 
 比如你已经用 DDNS、Lucky 之类的工具把 NAS 暴露到公网：给 TrackFerry 单独加一条转发或反代，
-目标是 NAS 的 18561，然后把这条对外的地址填进 **「设置 → 小爱音箱 → 音箱取歌地址」**：
+目标是 NAS 的 18571，然后把这条对外的地址填进 **「设置 → 小爱音箱 → 音箱取歌地址」**：
 
 ```
 https://music.example.com
@@ -108,7 +108,7 @@ https://music.example.com
 | 做法 | 说明 |
 | --- | --- |
 | 两地组网（WireGuard、Tailscale、ZeroTier 等，装在路由器上） | 什么都不用暴露到公网。取歌地址填 NAS 在组网里的地址。音箱没法装客户端，所以要装在音箱那边的路由器上 |
-| 反向代理，只转 `/stream/` | 管理页不对外。反代工具支持按路径转发时，只把 `/stream/` 转到 NAS 的 18561 |
+| 反向代理，只转 `/stream/` | 管理页不对外。反代工具支持按路径转发时，只把 `/stream/` 转到 NAS 的 18571 |
 | 端口转发 / 内网穿透（frp 等） | 最简单，但管理页也一起暴露在公网，只靠管理密码挡着 |
 
 取歌地址里带一段随机的口令，6 小时后失效，只知道域名拿不到歌。
@@ -223,7 +223,7 @@ docker compose -f compose.bridge.yaml up -d
 `compose.yaml` 缺少 `cap_add` 一行，照最新的 `compose.yaml` 补上。
 
 **管理页打不开**
-先在 NAS 上执行 `curl http://127.0.0.1:18561/healthz/live`。能通，是防火墙没放行，见第四步；不通，看日志。
+先在 NAS 上执行 `curl http://127.0.0.1:18571/healthz/live`。能通，是防火墙没放行，见第四步；不通，看日志。
 
 **日志写端口被占用（address already in use）**
 换一个端口：改 `TRACKFERRY_LISTEN`，然后到「设置 → 小爱音箱 → 音箱取歌地址」把端口一起改掉。电视端口被占时改 `TRACKFERRY_TV_LISTEN`。

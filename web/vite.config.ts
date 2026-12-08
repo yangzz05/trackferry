@@ -4,16 +4,16 @@ import react from '@vitejs/plugin-react';
 declare const process: { env: Record<string, string | undefined> };
 
 // The production build is embedded into the Go binary (internal/webui). In development,
-// API calls are proxied to a local `trackferry serve` (TRACKFERRY_API, default :18561).
+// API calls are proxied to a local `trackferry serve` (TRACKFERRY_API, default :18571).
 export default defineConfig({
   plugins: [react()],
   build: { outDir: '../internal/webui/dist', emptyOutDir: true, assetsInlineLimit: 0 },
   server: {
     watch: process.env.TRACKFERRY_WATCH_POLL === '1' ? { usePolling: true, interval: 500 } : undefined,
     proxy: {
-      '/api': process.env.TRACKFERRY_API ?? 'http://127.0.0.1:18561',
-      '/healthz': process.env.TRACKFERRY_API ?? 'http://127.0.0.1:18561',
-      '/stream': process.env.TRACKFERRY_API ?? 'http://127.0.0.1:18561',
+      '/api': process.env.TRACKFERRY_API ?? 'http://127.0.0.1:18571',
+      '/healthz': process.env.TRACKFERRY_API ?? 'http://127.0.0.1:18571',
+      '/stream': process.env.TRACKFERRY_API ?? 'http://127.0.0.1:18571',
     },
   },
 });

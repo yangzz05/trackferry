@@ -178,7 +178,7 @@ type item struct {
 // Server registers and serves streams.
 type Server struct {
 	baseMu   sync.RWMutex
-	base     string // public base URL the speakers can reach, e.g. http://10.0.0.2:18561
+	base     string // public base URL the speakers can reach, e.g. http://10.0.0.2:18571
 	musicDir string
 	Log      *slog.Logger // optional: one line per speaker request (never the token)
 	// Remote opens songs that are not files: those whose name starts with one of RemotePrefixes

@@ -7,7 +7,7 @@ import androidx.core.content.edit
 /**
  * 用户填过一次的服务器地址。整件事只有这一个设置，所以存在偏好里就够了。
  *
- * 存的是 base，例如 `http://10.10.1.18:18561`；网页永远是 `${base}/`。
+ * 存的是 base，例如 `http://10.10.1.18:18571`；网页永远是 `${base}/`。
  */
 internal object Server {
     private const val PREFS = "trackferry"

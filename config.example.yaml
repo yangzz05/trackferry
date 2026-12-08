@@ -2,16 +2,16 @@
 # 用 compose.yaml 里的环境变量就够了；两边都写时，环境变量优先。
 
 # 监听地址
-listen: ":18561"
+listen: ":18571"
 
 # 音箱取歌用的局域网地址（TRACKFERRY_URL）
-public_base_url: "http://192.168.1.10:18561"
+public_base_url: "http://192.168.1.10:18571"
 
 # 飞牛改过 HTTPS 端口时，可给自动查找一个完整地址（TRACKFERRY_FEINIU_URL）
 # feiniu_url: "https://192.168.1.10:8443"
 
 # 电视端连接端口，"off" 关闭电视端（TRACKFERRY_TV_LISTEN）
-tv_listen: ":18562"
+tv_listen: ":18572"
 
 # 允许设为接管的音箱，写名字的一部分，"*" 为全部（TRACKFERRY_TAKEOVER）
 takeover_speakers: ["*"]

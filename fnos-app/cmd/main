@@ -10,7 +10,7 @@ DATA_DIR="${TRIM_PKGVAR}/data"
 CONF="${DATA_DIR}/config.yaml"
 CODE_FILE="${TRIM_PKGVAR}/初始化码.txt"
 APPNAME=trackferry
-DEF_PORT=18561
+DEF_PORT=18571
 CACHE_DIRS="mp3 cache thumbs netcovers"
 CACHE_SETTING="${TRIM_PKGVAR}/cache_dir"
 
@@ -311,9 +311,9 @@ show_code() {
         clear_code
         return 0
     fi
-    write_note "TrackFerry 首次设置
+    write_note "TrackFerry Plus 首次设置
 
-一、点飞牛桌面上的 TrackFerry 图标（或在浏览器打开 ${PUBURL}）
+一、点飞牛桌面上的 TrackFerry Plus 图标（或在浏览器打开 ${PUBURL}）
 二、页面上会直接显示初始化码：${code}
 三、设一个至少 8 位的管理密码，之后用密码登录。
 
@@ -323,9 +323,9 @@ show_code() {
 }
 
 clear_code() {
-    write_note "TrackFerry 的管理密码已经设置过了，初始化码失效。
+    write_note "TrackFerry Plus 的管理密码已经设置过了，初始化码失效。
 
-打开：点飞牛桌面上的 TrackFerry 图标，或在浏览器打开 ${PUBURL}
+打开：点飞牛桌面上的 TrackFerry Plus 图标，或在浏览器打开 ${PUBURL}
 忘了密码：在 NAS 的 SSH 里执行
   sudo -u $(as_user) env TRACKFERRY_CONFIG=${CONF} $(bin_path) reset-admin
 执行后刷新页面，会重新出现设置密码页和新的初始化码。
@@ -343,7 +343,7 @@ start() {
     fi
     local bin stray
     bin="$(bin_path)"
-    [ -n "${bin}" ] || die_user "认不出这台设备的 CPU（${TRIM_SYS_ARCH:-$(uname -m)}）。TrackFerry 只支持 x86_64 与 ARM64 的飞牛。"
+    [ -n "${bin}" ] || die_user "认不出这台设备的 CPU（${TRIM_SYS_ARCH:-$(uname -m)}）。TrackFerry Plus 只支持 x86_64 与 ARM64 的飞牛。"
     if [ -f "${bin}" ] && [ ! -x "${bin}" ]; then
         chmod 755 "${bin}" 2>/dev/null
     fi
@@ -403,7 +403,7 @@ start() {
     else
         # 脚本以 root 跑时（旧系统或 privilege 没生效），程序本身也绝不以 root 跑。
         ruser="$(as_user)"
-        [ -n "${ruser}" ] || die_user "数据目录的属主是 root，TrackFerry 不能以 root 运行。请卸载（保留数据）后重装一次。"
+        [ -n "${ruser}" ] || die_user "数据目录的属主是 root，TrackFerry Plus 不能以 root 运行。请卸载（保留数据）后重装一次。"
         ru="$(id -u "${ruser}" 2>/dev/null)"
         rg="$(id -g "${ruser}" 2>/dev/null)"
         if command -v setpriv >/dev/null 2>&1 && [ -n "${ru}" ] && [ -n "${rg}" ]; then
@@ -434,7 +434,7 @@ start() {
         rm -f "${PID_FILE}"
         log "[ERROR] 启动失败，端口 ${PORT} 没有起来"
         local where="${LOG_FILE}"
-        [ "${LOG_FILE}" = "${OLD_LOG}" ] || where="文件管理 →「应用文件」→ trackferry → 运行日志.log"
+        [ "${LOG_FILE}" = "${OLD_LOG}" ] || where="文件管理 →「应用文件」→ trackferry-plus → 运行日志.log"
         [ -z "${TRIM_TEMP_LOGFILE:-}" ] || printf '启动失败，下面是日志最后几行（完整日志在 %s）：\n%s\n' "${where}" "${tail_msg}" > "${TRIM_TEMP_LOGFILE}"
         exit 1
     fi

@@ -14,12 +14,12 @@ import (
 )
 
 func TestToneIsServedAndFetchRecorded(t *testing.T) {
-	s := New("http://nas:18561/", t.TempDir())
+	s := New("http://nas:18571/", t.TempDir())
 	h, err := s.Tone()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(h.URL, "http://nas:18561/stream/") || !strings.HasSuffix(h.URL, ".wav") {
+	if !strings.HasPrefix(h.URL, "http://nas:18571/stream/") || !strings.HasSuffix(h.URL, ".wav") {
 		t.Fatal(h.URL)
 	}
 	select {
@@ -27,7 +27,7 @@ func TestToneIsServedAndFetchRecorded(t *testing.T) {
 		t.Fatal("fetched before any request")
 	default:
 	}
-	path := strings.TrimPrefix(h.URL, "http://nas:18561")
+	path := strings.TrimPrefix(h.URL, "http://nas:18571")
 	req := httptest.NewRequest(http.MethodGet, path, nil)
 	req.Header.Set("Range", "bytes=0-99")
 	rec := httptest.NewRecorder()
@@ -104,13 +104,13 @@ func TestNoBaseURL(t *testing.T) {
 }
 
 func TestSpeechReplacesReplayWithPlayableSilence(t *testing.T) {
-	s := New("http://nas:18561", t.TempDir())
+	s := New("http://nas:18571", t.TempDir())
 	voice := chime()
 	h, err := s.Speech(voice, "wav")
 	if err != nil || h.Duration != ToneLength {
 		t.Fatalf("duration %v error %v", h, err)
 	}
-	path := strings.TrimPrefix(h.URL, "http://nas:18561")
+	path := strings.TrimPrefix(h.URL, "http://nas:18571")
 	head := httptest.NewRecorder()
 	s.ServeHTTP(head, httptest.NewRequest(http.MethodHead, path, nil))
 	select {
@@ -146,7 +146,7 @@ func TestSpeechReplacesReplayWithPlayableSilence(t *testing.T) {
 }
 
 func TestSpeechSilencePreservesMP3Ranges(t *testing.T) {
-	s := New("http://nas:18561", t.TempDir())
+	s := New("http://nas:18571", t.TempDir())
 	// Uneven final size exercises Range clients retaining the original content length.
 	voice := append(bytes.Repeat(mp3Silence[:], 8), 0)
 	h, err := s.Speech(voice, "mp3")
@@ -154,7 +154,7 @@ func TestSpeechSilencePreservesMP3Ranges(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.SilenceSpeech()
-	req := httptest.NewRequest(http.MethodGet, strings.TrimPrefix(h.URL, "http://nas:18561"), nil)
+	req := httptest.NewRequest(http.MethodGet, strings.TrimPrefix(h.URL, "http://nas:18571"), nil)
 	req.Header.Set("Range", "bytes=191-384")
 	res := httptest.NewRecorder()
 	s.ServeHTTP(res, req)

@@ -5,7 +5,7 @@
 #   ./build.sh --sign          签名（上架应用中心用）
 #   ./build.sh --arch x86      只打一个架构（x86 或 arm）
 #
-# 产物：仓库根的 dist/trackferry-<版本>-fnos-<x86|arm>.fpk
+# 产物：仓库根的 dist/trackferry-plus-<版本>-fnos-<x86|arm>.fpk（appname 从 manifest 读）
 #
 # 签名用的开发者证书二选一：
 #   - fnpack cert import -key developer.key -crt developer.crt 导入过的（~/.config/fnpack/certificates）
@@ -38,11 +38,14 @@ field() { sed -n "s/^$1[[:space:]]*=[[:space:]]*//p" "$here/manifest" | head -1;
 
 version="$(tr -d '[:space:]' < "$root/VERSION")"
 commit="$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo local)"
+appname="$(field appname)"
 
 # ---------- 打包前检查：fnpack 打得出来、但应用中心不收的问题都在这里拦住 ----------
 echo "检查包的内容"
 cd "$here"
-[ "$(field appname)" = trackferry ] || fail "manifest 的 appname 必须是 trackferry：它和上架时登记的名字绑定，永远不能改"
+# wb:begin app-rename
+[ "$appname" = trackferry-plus ] || fail "manifest 的 appname 必须是 trackferry-plus（本项目改名版，与上游区分）"
+# wb:end app-rename
 [ "$(field version)" = "$version" ] || fail "manifest 的 version 是 $(field version)，VERSION 是 ${version}。用 scripts/release.sh 改版本号"
 case "$(field changelog)" in "${version}："*) ;; *) fail "manifest 的 changelog 要以「${version}：」开头，写这一版用户看得懂的一两句话" ;; esac
 [ "$(field changelog | perl -CI -ne 'chomp; print length')" -le 300 ] || fail "manifest 的 changelog 太长（超过 300 字），挑最要紧的写"
@@ -107,16 +110,18 @@ for a in $arches; do
     sed -i.bak "s/^platform=.*/platform=$a/" "$stage/manifest" && rm -f "$stage/manifest.bak"
 
     echo "编译 ${version}（${commit}）$a"
+    # wb:begin app-rename
     (cd "$root" && CGO_ENABLED=0 GOOS=linux GOARCH=$goarch go build -trimpath \
-        -ldflags "-s -w -X main.version=$version -X main.commit=$commit -X main.repo=madrays/trackferry" \
+        -ldflags "-s -w -X main.version=$version -X main.commit=$commit -X main.repo=yangzz05/trackferry" \
         -o "$stage/app/server/trackferry-$goarch" ./cmd/trackferry)
+    # wb:end app-rename
     chmod 755 "$stage/app/server/trackferry-$goarch"
 
     echo "打包 $a"
     (cd "$stage" && "$fnpack" build ${signflags[@]+"${signflags[@]}"} >/dev/null)
-    [ -f "$stage/trackferry.fpk" ] || fail "fnpack 没有产出 trackferry.fpk"
-    fpk="$out/trackferry-$version-fnos-$a.fpk"
-    mv -f "$stage/trackferry.fpk" "$fpk"
+    [ -f "$stage/$appname.fpk" ] || fail "fnpack 没有产出 $appname.fpk"
+    fpk="$out/$appname-$version-fnos-$a.fpk"
+    mv -f "$stage/$appname.fpk" "$fpk"
 
     # ---------- 打包后自检：包里的就是要发的 ----------
     list="$(tar -tzf "$fpk")"

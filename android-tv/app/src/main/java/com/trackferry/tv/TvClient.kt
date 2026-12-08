@@ -125,7 +125,7 @@ internal fun serverAddress(raw: String): HttpUrl? {
     val explicit = "://" in entered
     val url = (if (explicit) entered else "https://$entered").toHttpUrlOrNull() ?: return null
     if (!url.isHttps || url.username.isNotEmpty() || url.password.isNotEmpty() || url.encodedPath != "/" || url.query != null || url.fragment != null) return null
-    return if (!explicit && url.port == 443) url.newBuilder().port(18562).build() else url
+    return if (!explicit && url.port == 443) url.newBuilder().port(18572).build() else url
 }
 
 internal object TvClient {
