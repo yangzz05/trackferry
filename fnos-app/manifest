@@ -16,4 +16,4 @@ service_port=18571
 checkport=false
 disable_authorization_path=false
 install_type=
-changelog=1.19.2：测试说明
+changelog=1.19.2：fork 定制（trackferry-plus / 端口 18571）；上游 1.19.0 的 Subsonic 同步、OpenSubsonic 歌词、电视端能力已合并
