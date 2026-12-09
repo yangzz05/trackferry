@@ -164,6 +164,7 @@ export function ServersCard({ onLight }: { onLight: (l: Light) => void }) {
             const kept = store?.songs?.by?.[s.source];
             const isOpen = servers.length === 1 || opened.has(s.id);
             const cacheOff = !!store?.songs && !store.songs.on;
+            const keptAt = store?.songs_place ? (store.songs_place.place === 'cache' ? '缓存目录' : '数据目录') : '';
             return (
               <li key={s.id} className={`srv ${h.enabled ? '' : 'off'} ${dropping === s.id ? 'dropping' : ''}`} style={{ animationDelay: `${i * 60}ms` }}>
                 <div className="srv-head">
@@ -197,10 +198,10 @@ export function ServersCard({ onLight }: { onLight: (l: Light) => void }) {
                     {s.keep && (
                       <li className="srv-opt-where">
                         <span className="srv-opt-text">
-                          <b>存在{store?.songs_place ? (store.songs_place.place === 'cache' ? '缓存盘' : '数据目录') : ''}</b>
+                          <b>存在{keptAt}</b>
                           <small>和线上平台的歌共用缓存上限，超了先删最久没听的</small>
                         </span>
-                        <button type="button" className="btn btn-small btn-quiet" onClick={() => goSetting('storage')}>{cacheOff ? '去打开' : '换位置'}</button>
+                        {(cacheOff || store?.songs_place?.can_cache) && <button type="button" className="btn btn-small btn-quiet" onClick={() => goSetting('storage')}>{cacheOff ? '去打开' : '换位置'}</button>}
                         <code>{store?.songs?.folder ?? '…'}</code>
                       </li>
                     )}
@@ -210,10 +211,6 @@ export function ServersCard({ onLight }: { onLight: (l: Light) => void }) {
                         <Seg label={`${s.name}存成`} on={s.keep_mp3} busy={busy === s.id} onPick={(mp3) => audioPrefs(s, { mp3 })} />
                       </li>
                     )}
-                    <li>
-                      <span className="srv-opt-text"><b>也找它自己的文件</b><small>{s.include_local ? '服务器上存着的本地文件一起找' : '只找它从平台取来的歌'}</small></span>
-                      <label className="switch"><input type="checkbox" role="switch" checked={!!s.include_local} disabled={busy === s.id} onChange={(e) => audioPrefs(s, { include_local: e.target.checked })} aria-label={`${s.name}也找服务器上的本地文件`} /><span /></label>
-                    </li>
                     <li>
                       <span className="srv-opt-text"><b>投屏</b><small>投到电视和投放设备时用原文件还是 MP3</small></span>
                       <Seg label={`${s.name}投屏`} on={s.cast_mp3} busy={busy === s.id} onPick={(cast_mp3) => audioPrefs(s, { cast_mp3 })} />
@@ -262,25 +259,35 @@ function Seg({ label, on, busy, onPick }: { label: string; on: boolean; busy: bo
 type Probe = { state: 'idle' } | { state: 'asking'; at: number } | { state: 'done'; report: ServerReport; shown: number };
 
 /** Adds a server or changes one: tried as it is typed, added only once it answers. */
-/** 把选的图裁成正方形、缩到 96×96，转成 PNG；太大就改存 JPEG。 */
+/** 把选的图（含 SVG）裁成正方形、缩到 96×96，转成 PNG；太大就改存 JPEG。 */
 async function badgeFrom(file: File): Promise<string> {
-  if (!file.type.startsWith('image/')) throw new Error('要选一张图片');
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('这张图读不出来，换一张试试')); i.src = url; });
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    if (!side) throw new Error('这张图读不出来，换一张试试');
-    const c = document.createElement('canvas');
-    c.width = c.height = 96;
-    const g = c.getContext('2d')!;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 96, 96);
-    let out = c.toDataURL('image/png');
-    if (out.length > 40000) out = c.toDataURL('image/jpeg', .88);
-    return out;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  const isSVG = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+  if (!file.type.startsWith('image/') && !isSVG) throw new Error('要选一张图片');
+  // 用 data URL 而不是 blob URL，避免被 CSP 的 img-src 'self' data: 拦截
+  const url = await new Promise<string>((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result || ''));
+    r.onerror = () => bad(new Error('这张图读不出来，换一张试试'));
+    r.readAsDataURL(file);
+  });
+  const img = await new Promise<HTMLImageElement>((ok, bad) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => bad(new Error('这张图读不出来，换一张试试'));
+    i.src = url;
+  });
+  const w = img.naturalWidth || (isSVG ? 96 : 0);
+  const h = img.naturalHeight || (isSVG ? 96 : 0);
+  const side = Math.min(w, h);
+  if (!side) throw new Error('这张图读不出来，换一张试试');
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const g = c.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 96, 96);
+  let out = c.toDataURL('image/png');
+  if (out.length > 40000) out = c.toDataURL('image/jpeg', .88);
+  return out;
 }
 
 /** 服务器徽标，点一下换成自己的图；换过的可以还原成服务器软件的徽标。 */
@@ -300,7 +307,7 @@ function BadgePicker({ server, busy, onPick }: { server: MusicServer; busy: bool
       </button>
       {server.badge && <button type="button" className="link srv-badge-reset" disabled={busy} onClick={() => onPick('')}>还原</button>}
       {err && <small className="bad" role="alert">{err}</small>}
-      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
+      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
     </span>
   );
 }
